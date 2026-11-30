@@ -275,6 +275,25 @@ async function handle(req, res) {
     if (method === 'GET' && !id) {
       return json(res, 200, listRecords.all(game, collection, Number(editor)).map(row => JSON.parse(row.value)));
     }
+    if (method === 'DELETE' && collection === 'drafts' && id) {
+      requireCondition(editor && sameOrigin(req) && req.headers['x-ideation-studio'] === '1', 'Editor access required.', 403);
+      requireCondition(uuid.test(id), 'Unknown draft.');
+      const key = [game, collection, id];
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const row = getRecord.get(...key);
+        if (row) {
+          requireCondition(JSON.parse(row.value).deleted, 'Move this item to Deleted Drafts first.', 409);
+          db.prepare('DELETE FROM images WHERE game=? AND collection=? AND id=?').run(...key);
+          db.prepare('DELETE FROM records WHERE game=? AND collection=? AND id=?').run(...key);
+        }
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+      return json(res, 200, { deleted: true });
+    }
     if (method === 'PUT' && id) {
       requireCondition(editor && sameOrigin(req) && req.headers['x-ideation-studio'] === '1', 'Editor access required.', 403);
       requireCondition(collection === 'drafts' ? uuid.test(id) : games.get(game).ids.has(id), 'Unknown record.');

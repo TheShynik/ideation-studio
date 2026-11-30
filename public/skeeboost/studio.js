@@ -194,6 +194,18 @@ async function deleteDraft(id) {
   renderLibrary();
 }
 
+async function purgeDraft(item) {
+  if (!canEdit || !item.deleted || !window.confirm('Permanently delete "' + draftTitle(item) + '"? This cannot be undone.')) return;
+  try {
+    await window.StudioStore.purge(game, item.id);
+    drafts.delete(item.id);
+    renderHistory();
+    renderLibrary();
+  } catch (error) {
+    window.alert(error.message);
+  }
+}
+
 async function restoreDraft(id) {
   const item = { ...drafts.get(id) };
   delete item.deleted;
@@ -221,6 +233,7 @@ function approvedCard(item) {
   const actions = result.querySelector('.card-actions');
   actions.querySelector('.text-button').textContent = 'View Concept';
   if (canEdit) actions.append(button('Edit Concept', () => openDraft(item.id)));
+  if (canEdit && (item.fields.productionStatus || 'not-produced') === 'not-produced') actions.append(button('Delete', () => deleteDraft(item.id), 'text-button delete-draft'));
   return result;
 }
 
@@ -252,7 +265,7 @@ function draftCard(item) {
     conceptLinks(item.fields.mondayTask, item.fields.deliveryUrl),
     element('div', { className: 'card-actions' }, [
       button('Edit Draft', () => openDraft(item.id), 'button primary'),
-      button('Delete Draft', () => deleteDraft(item.id), 'text-button delete-draft'),
+      button('Delete', () => deleteDraft(item.id), 'text-button delete-draft'),
     ]),
   ])]);
 }
@@ -285,6 +298,7 @@ function renderLibrary() {
   $('deleted-draft-list').replaceChildren(...deleted.map(item => element('div', { className: 'deleted-draft-row' }, [
     element('span', { text: draftTitle(item) }),
     button('Restore Draft', () => restoreDraft(item.id)),
+    button('Delete permanently', () => purgeDraft(item), 'text-button delete-draft'),
   ])));
   for (const item of saved) {
     const value = new Date(item.updated).toISOString().slice(0, 7);

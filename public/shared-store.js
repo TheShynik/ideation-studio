@@ -69,5 +69,13 @@
     return pending;
   }
 
-  window.StudioStore = { editor, read, write };
+  function purge(game, id) {
+    const pending = queue.then(() => request(pathFor(game, 'drafts') + '/' + encodeURIComponent(id), {
+      method: 'DELETE', headers: { 'X-Ideation-Studio': '1' },
+    }));
+    queue = pending.catch(() => {});
+    return pending;
+  }
+
+  window.StudioStore = { editor, read, write, purge };
 })();
