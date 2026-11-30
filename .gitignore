@@ -1,0 +1,4 @@
+/.studio-data/
+.env
+.env.*
+node_modules/

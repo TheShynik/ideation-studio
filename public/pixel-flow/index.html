@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pixel Flow delivery library and ideation builder">
+  <title>Pixel Flow · Ideation Studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <script src="catalog.js" defer></script>
+  <script src="frames.js" defer></script>
+  <script src="creative.js" defer></script>
+  <script src="/shared-store.js" defer></script>
+  <script src="studio.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#library" aria-label="Pixel Flow Ideation Studio">
+      <span class="brand-icon" aria-hidden="true"><i></i><i></i></span>
+      <span>Pixel Flow <strong>Ideation Studio</strong></span>
+    </a>
+    <nav aria-label="Sections"><a href="../index.html">All games</a><a href="#library">Library</a><button type="button" id="open-composer" data-editor-only class="button primary">New Concept</button><form action="/logout" method="post"><button class="button" type="submit">Sign out</button></form></nav>
+  </header>
+
+  <main>
+    <p id="server-status" class="status error" role="status" hidden></p>
+    <div class="workspace">
+      <section id="library" class="library" aria-labelledby="library-heading">
+        <div class="section-heading"><div><h1 id="library-heading">Ideation Library</h1><p id="coverage"></p></div><small id="frame-count"></small></div>
+        <div class="filters" role="search" aria-label="Search the library">
+          <label class="search-label" for="search"><span class="sr-only">Search concepts</span><span class="magnifier" aria-hidden="true"></span><input id="search" type="search" placeholder="Search concepts" autocomplete="off"></label>
+          <label class="sr-only" for="filter-format">Delivery Format</label><select id="filter-format"></select>
+          <label class="sr-only" for="filter-mechanic">Mechanic</label><select id="filter-mechanic"></select>
+          <label class="sr-only" for="filter-month">Month</label><select id="filter-month"></select>
+        </div>
+        <div class="results-line"><span id="result-count" aria-live="polite"></span><label><input type="checkbox" id="filter-frames"> Only show concepts with both frames</label></div>
+        <details id="bulk-import" data-editor-only><summary>Import a Video Folder</summary>
+          <p>Put videos in folders named after the concept or its Monday task ID. Review the matches before saving frames.</p>
+          <label class="file-label">Choose a folder<input id="bulk-input" type="file" webkitdirectory multiple></label>
+          <div id="bulk-matches"></div><p id="bulk-status" class="status" role="status"></p>
+        </details>
+        <div id="cards" class="cards"></div>
+        <details id="deleted-drafts" hidden><summary>Deleted Drafts</summary><div id="deleted-draft-list"></div></details>
+      </section>
+
+    </div>
+  </main>
+
+      <dialog id="composer" class="composer" aria-labelledby="composer-heading">
+        <div class="dialog-head"><h2 id="composer-heading">New Concept</h2><div class="actions"><span id="draft-save-status" role="status"></span><button type="button" id="save-draft" class="button">Save Draft</button><button type="button" id="approve-concept" class="button primary">Approve Concept</button><button type="button" id="new-draft" class="text-button" title="Save the current draft and start a new one">New Draft</button><button type="button" id="close-composer" class="close" aria-label="Close concept editor">×</button></div></div>
+        <div class="editor-layout"><div class="editor-setup">
+        <div id="selected-reference" class="selected-reference"></div>
+        <div id="reference-frames" class="reference-frames"></div>
+        <form id="draft-form">
+          <label>Concept Title<input type="text" id="concept-name" name="title" maxlength="160" placeholder="Name your concept"></label>
+          <label>Monday Task<input type="url" id="concept-monday" name="mondayTask" pattern="https://.+" placeholder="https://your-team.monday.com/boards/…"></label>
+          <label>Google Drive Delivery<input type="url" id="concept-delivery" name="deliveryUrl" pattern="https://.+" placeholder="https://drive.google.com/drive/folders/…"></label>
+          <label>Production Status<select id="production-status" name="productionStatus"><option value="not-produced">Not Yet Produced</option><option value="in-production">In Production</option><option value="delivered">Produced</option></select></label>
+          <div class="form-pair"><label>Delivery Format<select name="format" id="draft-format" required></select></label><label>Mechanic<select name="mechanic" id="draft-mechanic" required></select></label></div>
+          <label>What changes in this version?<textarea id="new-angle" name="angle" rows="3" maxlength="1800" placeholder="Theme, visual twist, or constraint"></textarea></label>
+          <div class="form-pair"><label>Image Type<select id="image-type" name="image"></select></label><label>Duration<select id="duration" name="duration"><option value="59">59 seconds</option><option value="30">30 seconds</option><option value="15">15 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></label></div>
+          <button type="submit" class="button primary wide">Build Draft</button>
+        </form>
+        <details id="history"><summary>Saved Drafts</summary><div id="history-list"></div></details>
+        <p id="studio-status" class="status" role="status"></p>
+        </div><div class="editor-writing">
+        <p id="output-empty">Choose your reference and creative direction, then build a draft to start writing.</p>
+        <div id="outputs" hidden>
+          <div class="tabs" role="group" aria-label="Ideation outputs"><button type="button" class="tab" data-output="draft" aria-pressed="true">Brief</button><button type="button" class="tab" data-output="image" aria-pressed="false">Image Prompt</button><button type="button" class="tab" data-output="prompt" aria-pressed="false">AI Writing Prompt</button></div>
+          <label class="sr-only" for="output">Selected output text</label><textarea id="output" rows="13" spellcheck="false"></textarea>
+          <div class="actions output-actions"><button type="button" class="button" id="copy">Copy</button><button type="button" class="button" id="download">Download .md</button></div>
+          <div id="image-editor" hidden><label class="file-label">Attach a generated image<input id="generated-input" type="file" accept="image/png,image/jpeg,image/webp"></label><div id="generated-preview"></div></div>
+        </div>
+        </div></div>
+      </dialog>
+
+  <dialog id="concept-dialog" aria-labelledby="concept-title">
+    <div class="dialog-head"><div><p id="concept-meta"></p><h2 id="concept-title"></h2></div><button type="button" class="close" id="close-dialog" aria-label="Close">×</button></div>
+    <div id="concept-content"></div>
+  </dialog>
+  <dialog id="lightbox" aria-label="Image preview"><button type="button" class="close" id="close-lightbox" aria-label="Close image preview">×</button><img id="lightbox-image" alt=""></dialog>
+</body>
+</html>

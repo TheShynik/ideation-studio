@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ideation Studio</title>
+  <link rel="stylesheet" href="catalog-home.css">
+  <script src="/shared-store.js" defer></script>
+  <script src="/import-data.js" defer></script>
+</head>
+<body>
+  <main>
+    <form class="sign-out" action="/logout" method="post"><button class="studio-button" type="submit">Sign out</button></form>
+    <h1>Ideation Studio</h1>
+    <p class="intro">Browse creative briefs, reference frames, and game concepts.</p>
+
+    <nav class="games" aria-label="Game catalogs">
+      <a class="game game-skeeboost" href="skeeboost/index.html">
+        <img src="skeeboost/frames/3189699362-start.jpg" alt="" width="266" height="473">
+        <h2>SkeeBoost</h2>
+      </a>
+      <a class="game game-two-dots" href="two-dots/index.html">
+        <img src="two-dots/mockups/01-a-two-dot-finish-landscape.png" alt="" width="1920" height="1080">
+        <h2>Two Dots</h2>
+      </a>
+      <a class="game game-pixel-flow" href="pixel-flow/index.html">
+        <img src="pixel-flow/frames/3314360122-start.jpg" alt="" width="286" height="508">
+        <h2>Pixel Flow</h2>
+      </a>
+    </nav>
+    <details class="import-data" data-editor-only>
+      <summary>Import saved browser data</summary>
+      <p>Choose an Ideation Studio export. Existing server records are kept.</p>
+      <label>Export file <input id="import-file" type="file" accept=".json,application/json"></label>
+      <p id="import-status" role="status"></p>
+    </details>
+  </main>
+</body>
+</html>
