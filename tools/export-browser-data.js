@@ -1,6 +1,6 @@
 // Run this once on the original Ideation Studio page in the browser where the data was saved.
 void (async () => {
-  const games = ['skeeboost', 'two-dots', 'pixel-flow'];
+  const games = ['skeeboost', 'two-dots', 'pixel-flow', 'screw-guru', 'animals-and-coins'];
   const databaseNames = new Set((await indexedDB.databases()).map(database => database.name));
   const exportData = { version: 1, games: {} };
   const request = operation => new Promise((resolve, reject) => {

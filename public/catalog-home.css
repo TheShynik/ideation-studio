@@ -77,6 +77,7 @@ h1 {
 
 .game-skeeboost img { object-position: 50% 10%; }
 .game-pixel-flow img { object-position: 50% 7%; }
+.game-screw-guru img, .game-animals-and-coins img { object-position: 50% 38%; }
 
 .game h2 {
   margin: 0;

@@ -1,4 +1,4 @@
-const { concepts, coverage, archiveCount } = window.IDEATION_CATALOG;
+const { concepts, coverage, archiveCount, defaults, game = 'skeeboost' } = window.IDEATION_CATALOG;
 const $ = id => document.getElementById(id);
 const byId = new Map(concepts.map(concept => [concept.id, concept]));
 const slots = [['start', '0:00'], ['middle', '0:10']];
@@ -16,7 +16,6 @@ const formatTime = time => {
   const tenths = Math.round(time * 10);
   return `${Math.floor(tenths / 600)}:${String(Math.floor(tenths / 10) % 60).padStart(2, '0')}.${tenths % 10}`;
 };
-const game = 'skeeboost';
 const canEdit = window.StudioStore.editor;
 const dialog = $('concept-dialog');
 const editor = $('composer');
@@ -139,7 +138,7 @@ function card(concept) {
     element('small', { text: 'Mockups' }),
   ]));
   else if (frameCount(concept.id) === 0 && concept.deliveryFrameStatus === 'delivery_not_found') preview.append(element('span', { className: 'delivery-placeholder' }, [
-    element('strong', { text: 'Delivery video not available' }),
+    element('strong', { text: concept.frameNotice || 'Delivery video not available' }),
     element('span', { text: 'Concept brief is ready to use' }),
   ]));
   else if (frameCount(concept.id) === 0) preview.append(schema(concept));
@@ -607,7 +606,7 @@ function openConcept(concept, opener) {
     frameArea.replaceChildren(...slots.map(([key, label]) => {
       const current = frames.get(concept.id)?.[key];
       const url = frameUrls.get(`${concept.id}:${key}`);
-      const media = url ? button('', () => openFrame(url, `${concept.title} · ${label}`), 'frame-image', { 'aria-label': `Enlarge ${label} frame` }) : element('div', { className: 'frame-placeholder', text: 'No frame added' });
+      const media = url ? button('', () => openFrame(url, `${concept.title} · ${label}`), 'frame-image', { 'aria-label': `Enlarge ${label} frame` }) : element('div', { className: 'frame-placeholder', text: concept.frameNotice || 'No frame added' });
       if (url) media.append(element('img', { src: url, alt: `${concept.title} · ${label}` }));
       const info = element('div', { className: 'frame-info' }, [element('strong', { text: label })]);
       const controls = element('details', { className: 'frame-controls' }, [element('summary', { text: 'Frame Options' })]);
@@ -660,7 +659,7 @@ function openConcept(concept, opener) {
 }
 
 function newDraft() {
-  return { id: crypto.randomUUID(), reference: '', fields: { title: '', mondayTask: '', deliveryUrl: '', productionStatus: 'not-produced', format: 'gameplay', mechanic: 'duel', angle: '', image: 'hook', duration: '30' }, outputs: null };
+  return { id: crypto.randomUUID(), reference: '', fields: { title: '', mondayTask: '', deliveryUrl: '', productionStatus: 'not-produced', format: 'gameplay', mechanic: 'duel', angle: '', image: 'hook', duration: '30', ...defaults }, outputs: null };
 }
 
 function syncFields() {
@@ -820,7 +819,7 @@ $('copy').addEventListener('click', async () => {
 });
 $('download').addEventListener('click', () => {
   const isBrief = activeOutput === 'draft';
-  downloadFile(new Blob([$('output').value], { type: 'text/plain;charset=utf-8' }), `skeeboost-${activeOutput}.${isBrief ? 'md' : 'txt'}`);
+  downloadFile(new Blob([$('output').value], { type: 'text/plain;charset=utf-8' }), `${game}-${activeOutput}.${isBrief ? 'md' : 'txt'}`);
 });
 $('generated-input').addEventListener('change', event => {
   const [file] = event.target.files;

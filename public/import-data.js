@@ -1,7 +1,7 @@
 if (window.StudioStore.editor) {
   const input = document.querySelector('#import-file');
   const status = document.querySelector('#import-status');
-  const games = ['skeeboost', 'two-dots', 'pixel-flow'];
+  const games = ['skeeboost', 'two-dots', 'pixel-flow', 'screw-guru', 'animals-and-coins'];
   input.addEventListener('change', async () => {
     const [file] = input.files;
     if (!file) return;

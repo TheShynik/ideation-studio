@@ -31,7 +31,7 @@ db.exec(`
   );
 `);
 
-const games = new Map(['skeeboost', 'two-dots', 'pixel-flow'].map(game => {
+const games = new Map(['skeeboost', 'two-dots', 'pixel-flow', 'screw-guru', 'animals-and-coins'].map(game => {
   const context = { window: {} };
   runInNewContext(readFileSync(new URL(game + '/catalog.js', publicDir), 'utf8'), context);
   const options = runInNewContext(readFileSync(new URL(game + '/creative.js', publicDir), 'utf8') +
@@ -262,15 +262,15 @@ async function handle(req, res) {
     res.setHeader('Set-Cookie', 'studio_session=' + cookieFlags + '; Max-Age=0');
     return redirect(res, '/login');
   }
-  const media = /^\/media\/(skeeboost|two-dots|pixel-flow)\/(drafts|frames)\/([a-z0-9-]+)\/(start|middle|generated)\/([a-f0-9]{64})$/i.exec(pathname);
-  if (media && method === 'GET') {
+  const media = /^\/media\/([a-z-]+)\/(drafts|frames)\/([a-z0-9-]+)\/(start|middle|generated)\/([a-f0-9]{64})$/i.exec(pathname);
+  if (media && games.has(media[1]) && method === 'GET') {
     const entry = getImage.get(...media.slice(1), Number(editor));
     if (entry) return reply(res, 200, entry.data, entry.type);
     throw new HttpError(404, 'Image not found.');
   }
 
-  const api = /^\/api\/(skeeboost|two-dots|pixel-flow)\/(drafts|frames)(?:\/([a-z0-9-]+))?$/.exec(pathname);
-  if (api) {
+  const api = /^\/api\/([a-z-]+)\/(drafts|frames)(?:\/([a-z0-9-]+))?$/.exec(pathname);
+  if (api && games.has(api[1])) {
     const [, game, collection, id] = api;
     if (method === 'GET' && !id) {
       return json(res, 200, listRecords.all(game, collection, Number(editor)).map(row => JSON.parse(row.value)));
@@ -307,7 +307,8 @@ async function handle(req, res) {
   }
   if (method !== 'GET') throw new HttpError(405, 'Method not allowed.');
   const file = pathname === '/' ? 'index.html' : pathname.slice(1);
-  requireCondition(/^(?:index\.html|[a-z-]+\.js|(?:skeeboost|two-dots|pixel-flow)\/(?:[a-z-]+\.(?:html|css|js)|(?:frames|mockups)\/[a-z0-9._-]+\.(?:jpg|png|webp)))$/.test(file), 'Page not found.', 404);
+  const gameFile = /^([a-z-]+)\/(?:[a-z-]+\.(?:html|css|js)|(?:frames|mockups)\/[a-z0-9._-]+\.(?:jpg|png|webp))$/.exec(file);
+  requireCondition(/^(?:index\.html|[a-z-]+\.js)$/.test(file) || (gameFile && games.has(gameFile[1])), 'Page not found.', 404);
   let content;
   try { content = readFileSync(new URL(file, publicDir)); }
   catch (error) { if (error.code === 'ENOENT') throw new HttpError(404, 'Page not found.'); throw error; }
